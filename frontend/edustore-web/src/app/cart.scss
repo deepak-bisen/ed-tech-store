@@ -1,0 +1,98 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f9fc;
+  color: #263650;
+}
+
+.cart-page { min-height: 100vh; }
+
+.cart-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 8%;
+  background: #fff;
+  border-bottom: 1px solid #edf0f6;
+}
+
+.brand { display: flex; align-items: center; gap: 9px; color: #25344e; font-size: 19px; font-weight: 800; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: #4779ed; color: #fff; }
+.brand-name span { color: #4779ed; }
+.cart-navbar nav { display: flex; gap: 22px; }
+.cart-navbar nav a, .back-link { color: #3867dc; font-weight: 700; text-decoration: none; }
+
+.cart-content { width: min(1120px, 88%); margin: 0 auto; padding: 38px 0 70px; }
+.back-link { display: inline-block; margin-bottom: 20px; }
+.cart-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 22px; }
+.eyebrow, .product-type { color: #72809a; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+h1 { margin: 7px 0 0; color: #1a2942; font-size: clamp(28px, 4vw, 38px); }
+.item-count { color: #72809a; font-weight: 700; }
+
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 22px; }
+.cart-items { display: grid; gap: 16px; }
+.cart-item, .checkout-panel, .order-confirmation, .cart-message {
+  border: 1px solid #e8edf5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 14px 40px #253c700c;
+}
+.cart-item { padding: 22px; }
+.item-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.item-heading h2 { margin: 6px 0; color: #1a2942; font-size: 20px; }
+.item-heading p { margin: 0; color: #72809a; line-height: 1.5; }
+.item-price { color: #1a2942; white-space: nowrap; }
+.item-inclusions { margin-top: 20px; padding-top: 15px; border-top: 1px solid #edf0f6; color: #63718a; font-size: 14px; }
+.item-inclusions ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.item-inclusions li { padding: 5px 9px; border-radius: 99px; background: #f1f5ff; color: #536687; font-size: 12px; }
+.remove-button { margin-top: 17px; padding: 0; border: 0; background: transparent; color: #b34242; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+.checkout-panel { position: sticky; top: 20px; padding: 22px; }
+.checkout-panel h2, .price-summary h2 { margin: 0 0 18px; color: #1a2942; font-size: 20px; }
+.estimated-row, .price-summary > div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; color: #63718a; font-size: 14px; }
+.estimated-row strong, .price-summary strong { color: #263650; white-space: nowrap; }
+.estimate-note, .payment-note, .signin-note, .price-summary > p { color: #8490a5; font-size: 12px; line-height: 1.5; }
+.coupon-section { margin: 22px 0; padding: 18px 0; border-top: 1px solid #edf0f6; border-bottom: 1px solid #edf0f6; }
+.coupon-section label { display: block; margin-bottom: 8px; color: #42516b; font-size: 13px; font-weight: 700; }
+.coupon-entry { display: flex; gap: 8px; }
+.coupon-entry input { width: 100%; min-width: 0; padding: 10px; border: 1px solid #dfe5ef; border-radius: 8px; font: inherit; text-transform: uppercase; }
+.coupon-entry button { padding: 0 13px; border: 1px solid #4779ed; border-radius: 8px; background: #fff; color: #3867dc; font-weight: 700; cursor: pointer; }
+.coupon-entry button:disabled { opacity: .55; cursor: default; }
+.applied-coupon { margin: 9px 0 0; color: #16794d; font-size: 13px; font-weight: 700; }
+.feedback { color: #536687; font-size: 13px; line-height: 1.45; }
+.error-message { color: #a52e32; font-size: 13px; line-height: 1.45; }
+.primary-action { display: block; width: 100%; box-sizing: border-box; padding: 13px 16px; border: 0; border-radius: 9px; background: #4779ed; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.primary-action:disabled { opacity: .6; cursor: wait; }
+.payment-note { margin: 12px 0 0; text-align: center; }
+
+.cart-message, .order-confirmation { max-width: 700px; margin: 20px auto; padding: clamp(24px, 5vw, 42px); text-align: center; }
+.empty-icon { font-size: 42px; }
+.cart-message p, .order-confirmation > p { color: #72809a; line-height: 1.55; }
+.cart-message .primary-action, .order-confirmation > .primary-action { width: auto; margin: 22px auto 0; }
+.confirmation-mark { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #e4f8ed; color: #16794d; font-size: 25px; font-weight: 800; }
+.payment-failed-mark { background: #fdeaea; color: #a52e32; }
+.payment-processing-mark { background: #fff2d6; color: #946200; }
+.payment-pending-mark { background: #eef2fa; color: #536687; }
+.payment-status-message { max-width: 560px; margin: 14px auto; color: #536687; font-weight: 600; line-height: 1.55; }
+.payment-error-message { color: #a52e32; }
+.pay-action { border: 0; font: inherit; }
+.completed-products { max-width: 430px; margin: 20px auto; padding: 0; list-style: none; text-align: left; }
+.completed-products li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #edf0f6; }
+.price-summary { margin: 24px auto 0; padding: 20px; border-radius: 12px; background: #f7f9fc; text-align: left; }
+.price-summary > div { border-bottom: 1px solid #e8edf5; }
+.price-summary .summary-total { margin-top: 6px; border-bottom: 0; color: #1a2942; font-size: 16px; font-weight: 800; }
+.price-summary > p { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  .cart-navbar { padding: 15px 6%; }
+  .cart-navbar nav { gap: 12px; font-size: 13px; }
+  .cart-content { width: 90%; padding-top: 24px; }
+  .cart-layout { grid-template-columns: 1fr; }
+  .checkout-panel { position: static; }
+}
+
+@media (max-width: 460px) {
+  .cart-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .item-heading { flex-direction: column; }
+  .cart-navbar nav a:nth-child(2) { display: none; }
+}

@@ -1,0 +1,32 @@
+<main class="auth-page">
+  <a class="brand" routerLink="/" aria-label="edtech home">
+    <span class="brand-mark">E</span><span class="brand-name">ed<span>tech</span></span>
+  </a>
+  <section class="auth-card" aria-labelledby="login-title">
+    <span class="eyebrow">WELCOME BACK</span>
+    <h1 id="login-title">Log in to edtech</h1>
+    <p class="intro">Continue learning with your study materials and library.</p>
+
+    @if (error) { <p class="feedback error" role="alert">{{ error }}</p> }
+
+    <form #loginForm="ngForm" (ngSubmit)="submit()" novalidate>
+      <label>Email address
+        <input name="email" type="email" autocomplete="email" [(ngModel)]="email" required email #emailField="ngModel" />
+      </label>
+      @if (emailField.invalid && (emailField.touched || loginForm.submitted)) {
+        <small class="field-error">Enter a valid email address.</small>
+      }
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required #passwordField="ngModel" />
+      </label>
+      @if (passwordField.invalid && (passwordField.touched || loginForm.submitted)) {
+        <small class="field-error">Password is required.</small>
+      }
+      <button mat-flat-button color="primary" type="submit" [disabled]="submitting || loginForm.invalid">
+        {{ submitting ? 'Logging in…' : 'Log in' }}
+      </button>
+    </form>
+
+    <p class="switch-auth">New to edtech? <a routerLink="/signup">Create a student account</a></p>
+  </section>
+</main>

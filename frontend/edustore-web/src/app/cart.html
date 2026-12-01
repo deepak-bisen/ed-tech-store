@@ -1,0 +1,144 @@
+<main class="cart-page">
+  <header class="cart-navbar">
+    <a class="brand" routerLink="/" aria-label="edtech home">
+      <span class="brand-mark">E</span><span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <nav aria-label="Student navigation">
+      <a routerLink="/">Explore</a>
+      <a routerLink="/library">My Library</a>
+      <a routerLink="/cart" aria-current="page">Cart</a>
+    </nav>
+  </header>
+
+  <section class="cart-content">
+    @if (checkoutResult; as order) {
+      <article class="order-confirmation" aria-live="polite">
+        @if (paymentStatus === 'SUCCESS') {
+          <span class="confirmation-mark" aria-hidden="true">✓</span>
+          <h1>Payment successful</h1>
+        } @else if (paymentStatus === 'FAILED') {
+          <span class="confirmation-mark payment-failed-mark" aria-hidden="true">!</span>
+          <h1>Payment failed</h1>
+        } @else if (paymentStatus === 'PROCESSING') {
+          <span class="confirmation-mark payment-processing-mark" aria-hidden="true">…</span>
+          <h1>Payment processing</h1>
+        } @else {
+          <span class="confirmation-mark payment-pending-mark" aria-hidden="true">!</span>
+          <h1>Order created · Payment pending</h1>
+        }
+        <p>Order #{{ order.orderId }} · Order status: {{ order.status }}</p>
+        <p>{{ order.message }}</p>
+        @if (paymentMessage) {
+          <p class="payment-status-message" [class.payment-error-message]="paymentStatus === 'FAILED'" role="status">{{ paymentMessage }}</p>
+        }
+        @if (completedProducts.length) {
+          <ul class="completed-products">
+            @for (product of completedProducts; track product.id) {
+              <li>{{ product.title }} <span>{{ formatPrice(product.pricePaise) }}</span></li>
+            }
+          </ul>
+        }
+        <section class="price-summary" aria-label="Server checkout price summary">
+          <h2>Checkout summary</h2>
+          <div><span>Product subtotal</span><strong>{{ formatPrice(order.subtotalPaise) }}</strong></div>
+          @if (upgradeCreditPaise !== null) {
+            <div><span>Upgrade credit</span><strong>−{{ formatPrice(upgradeCreditPaise) }}</strong></div>
+          }
+          @if (couponDiscountPaise !== null) {
+            <div><span>Coupon discount</span><strong>−{{ formatPrice(couponDiscountPaise) }}</strong></div>
+          }
+          <div><span>Total discounts</span><strong>−{{ formatPrice(order.discountPaise) }}</strong></div>
+          @if (taxableBasePaise !== null) {
+            <div><span>Taxable base</span><strong>{{ formatPrice(taxableBasePaise) }}</strong></div>
+          }
+          <div><span>GST included</span><strong>{{ formatPrice(order.gstPaise) }}</strong></div>
+          <div class="summary-total"><span>Final payable</span><strong>{{ formatPrice(order.totalPaise) }}</strong></div>
+          <p>Amounts are calculated by edtech checkout. Pay Now starts Razorpay Test Mode checkout.</p>
+        </section>
+        @if (paymentStatus === 'SUCCESS') {
+          <a class="primary-action" routerLink="/library">View My Library</a>
+        } @else {
+          <button class="primary-action pay-action" type="button" (click)="payNow()" [disabled]="paymentInProgress">
+            @if (paymentInProgress) { Preparing payment… } @else if (paymentStatus === 'FAILED') { Retry Payment } @else { Pay Now }
+          </button>
+          <p class="payment-note">UPI, cards, and netbanking are available in Razorpay Checkout when enabled for the test account. Payment is confirmed by edtech before access is granted.</p>
+        }
+        <a class="primary-action" routerLink="/">Continue browsing</a>
+      </article>
+    } @else if (!products.length) {
+      <section class="cart-message" aria-label="Empty cart">
+        <span class="empty-icon" aria-hidden="true">🛒</span>
+        <h1>Your cart is empty</h1>
+        <p>Choose study material from the catalogue to get started.</p>
+        <a class="primary-action" routerLink="/">Browse catalogue</a>
+      </section>
+    } @else {
+      <a class="back-link" routerLink="/">← Continue browsing</a>
+      <div class="cart-heading">
+        <div><span class="eyebrow">YOUR SELECTION</span><h1>Shopping cart</h1></div>
+        <span class="item-count">{{ products.length }} item{{ products.length === 1 ? '' : 's' }}</span>
+      </div>
+
+      @if (cartFeedback) { <p class="feedback" role="status">{{ cartFeedback }}</p> }
+      <div class="cart-layout">
+        <section class="cart-items" aria-label="Cart products">
+          @for (product of products; track product.id) {
+            <article class="cart-item">
+              <div class="item-heading">
+                <div>
+                  <span class="product-type">{{ productTypeLabel(product) }}</span>
+                  <h2>{{ product.title }}</h2>
+                  @if (product.description) { <p>{{ product.description }}</p> }
+                </div>
+                <strong class="item-price">{{ formatPrice(product.pricePaise) }}</strong>
+              </div>
+              <div class="item-inclusions">
+                <span>{{ product.chapters.length }} included chapter{{ product.chapters.length === 1 ? '' : 's' }}</span>
+                @if (product.chapters.length) {
+                  <ul>
+                    @for (chapter of product.chapters; track chapter.id) {
+                      <li>{{ chapter.title }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+              <button class="remove-button" type="button" (click)="removeProduct(product.id)">Remove</button>
+            </article>
+          }
+        </section>
+
+        <aside class="checkout-panel">
+          <h2>Checkout summary</h2>
+          <div class="estimated-row"><span>Product subtotal (estimate)</span><strong>{{ formatPrice(estimatedSubtotalPaise) }}</strong></div>
+          <p class="estimate-note">Final discounts and GST are calculated by the backend when the order is created.</p>
+
+          <section class="coupon-section" aria-label="Coupon code">
+            <label for="coupon-code">Coupon code</label>
+            <div class="coupon-entry">
+              <input id="coupon-code" type="text" [(ngModel)]="couponInput" [disabled]="!!appliedCoupon || submitting"
+                placeholder="Enter code" autocomplete="off" />
+              @if (!appliedCoupon) {
+                <button type="button" (click)="applyCoupon()" [disabled]="submitting">Apply</button>
+              } @else {
+                <button type="button" (click)="removeCoupon()" [disabled]="submitting">Remove</button>
+              }
+            </div>
+            @if (appliedCoupon) { <p class="applied-coupon">Ready for checkout: {{ appliedCoupon }}</p> }
+            @if (couponFeedback) { <p class="feedback" role="status">{{ couponFeedback }}</p> }
+          </section>
+
+          @if (checkoutError) { <p class="error-message" role="alert">{{ checkoutError }}</p> }
+          @if (!isAuthenticated) {
+            <p class="signin-note">Sign in is required to create a checkout order.</p>
+            <button class="primary-action" type="button" (click)="openLogin()">Sign in to checkout</button>
+          } @else {
+            <button class="primary-action" type="button" (click)="checkout()" [disabled]="submitting || !products.length">
+              {{ submitting ? 'Creating order…' : 'Proceed to Checkout' }}
+            </button>
+          }
+          <p class="payment-note">This creates an edtech order only. Payment is not started on this page.</p>
+        </aside>
+      </div>
+    }
+  </section>
+</main>

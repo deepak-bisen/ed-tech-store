@@ -1,0 +1,122 @@
+<main class="admin-page">
+  <header class="admin-navbar">
+    <a class="brand" routerLink="/" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <nav aria-label="Admin navigation">
+      <a routerLink="/">Storefront</a>
+      <a routerLink="/admin/catalog">Catalogue</a>
+      <a routerLink="/admin/products">Products</a>
+      <a routerLink="/admin/orders">Orders</a>
+      <a routerLink="/admin/chapters" aria-current="page">Chapter PDFs</a>
+    </nav>
+  </header>
+
+  <section class="admin-content">
+    <span class="eyebrow">ADMIN TOOLS</span>
+    <h1>Chapter PDF management</h1>
+    <p class="intro">Attach or replace study material and choose whether students can access the chapter for free.</p>
+
+    @if (loading) {
+      <div class="loading" role="status"><mat-spinner diameter="34" /><span>Loading catalogue…</span></div>
+    }
+    @if (!loading && boardsError) {
+      <div class="feedback error" role="alert">
+        <p>{{ boardsError }}</p>
+        <button class="retry-boards" type="button" (click)="retryBoards()">Retry catalogue</button>
+      </div>
+    }
+    @if (!loading && !boardsError && boards.length === 0) {
+      <p class="catalog-empty">No active boards are available yet.</p>
+    }
+    @if (!loading && !boardsError && boards.length > 0) {
+      <mat-card class="management-card">
+        <mat-card-content>
+          <label for="board">Board</label>
+          <select id="board" [(ngModel)]="selectedBoardId" (ngModelChange)="onBoardChange()">
+            <option value="">Select a board</option>
+            @for (board of boards; track board.id) {
+              <option [value]="board.id">{{ board.name }}</option>
+            }
+          </select>
+
+          <label for="school-class">Class</label>
+          <select id="school-class" [(ngModel)]="selectedClassId" (ngModelChange)="onClassChange()" [disabled]="!classes.length || classesLoading">
+            <option value="">Select a class</option>
+            @for (schoolClass of classes; track schoolClass.id) {
+              <option [value]="schoolClass.id">{{ schoolClass.name }}</option>
+            }
+          </select>
+          @if (classesLoading) { <p role="status">Loading classes…</p> }
+          @if (classesError) {
+            <div class="feedback error" role="alert">
+              <p>{{ classesError }}</p>
+              <button class="retry-classes" type="button" (click)="retryClasses()">Retry classes</button>
+            </div>
+          }
+          @if (selectedBoardId && !classesLoading && !classesError && classes.length === 0) {
+            <p>No classes are available for this board.</p>
+          }
+
+          <label for="subject">Subject</label>
+          <select id="subject" [(ngModel)]="selectedSubjectId" (ngModelChange)="onSubjectChange()" [disabled]="!subjects.length || subjectsLoading">
+            <option value="">Select a subject</option>
+            @for (subject of subjects; track subject.id) {
+              <option [value]="subject.id">{{ subject.name }}</option>
+            }
+          </select>
+          @if (subjectsLoading) { <p role="status">Loading subjects…</p> }
+          @if (subjectsError) {
+            <div class="feedback error" role="alert">
+              <p>{{ subjectsError }}</p>
+              <button class="retry-subjects" type="button" (click)="retrySubjects()">Retry subjects</button>
+            </div>
+          }
+          @if (selectedClassId && !subjectsLoading && !subjectsError && subjects.length === 0) {
+            <p>No subjects are available for this class.</p>
+          }
+
+          <label for="chapter">Chapter</label>
+          <select id="chapter" [(ngModel)]="selectedChapterId" (ngModelChange)="onChapterChange()" [disabled]="!chapters.length || chaptersLoading">
+            <option value="">Select a chapter</option>
+            @for (chapter of chapters; track chapter.id) {
+              <option [value]="chapter.id">{{ chapter.chapterNumber }}. {{ chapter.title }}</option>
+            }
+          </select>
+          @if (chaptersLoading) { <p role="status">Loading chapters…</p> }
+          @if (chaptersError) {
+            <div class="feedback error" role="alert">
+              <p>{{ chaptersError }}</p>
+              <button class="retry-chapters" type="button" (click)="retryChapters()">Retry chapters</button>
+            </div>
+          }
+          @if (selectedSubjectId && !chaptersLoading && !chaptersError && chapters.length === 0) {
+            <p>No chapters are available for this subject.</p>
+          }
+
+          @if (selectedChapterId) {
+            <div class="access-setting">
+              <label for="free-status">Chapter access</label>
+              <select id="free-status" [(ngModel)]="free">
+                <option [ngValue]="true">Free</option>
+                <option [ngValue]="false">Locked</option>
+              </select>
+            </div>
+
+            <label for="pdf-file">PDF file <span class="optional">(optional for access-status changes)</span></label>
+            <input #pdfFileInput id="pdf-file" type="file" accept=".pdf,application/pdf" (change)="onFileChange($event)" />
+            <p class="file-note">PDF files only, up to 20 MiB. Uploading replaces the chapter’s current PDF.</p>
+
+            <button mat-flat-button color="primary" type="button" [disabled]="saving" (click)="saveChapter()">
+              @if (saving) { Saving… } @else if (selectedFile) { Save PDF and access } @else { Save access status }
+            </button>
+          }
+
+          @if (message) { <p class="feedback success" role="status">{{ message }}</p> }
+          @if (error) { <p class="feedback error" role="alert">{{ error }}</p> }
+        </mat-card-content>
+      </mat-card>
+    }
+  </section>
+</main>

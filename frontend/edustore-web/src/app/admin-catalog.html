@@ -1,0 +1,182 @@
+<main class="admin-page">
+  <header class="admin-navbar">
+    <a class="brand" routerLink="/" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <nav aria-label="Admin navigation">
+      <a routerLink="/admin/catalog" aria-current="page">Catalogue</a>
+      <a routerLink="/admin/products">Products</a>
+      <a routerLink="/admin/chapters">Chapter PDFs</a>
+      <a routerLink="/admin/orders">Orders</a>
+      <a routerLink="/">Storefront</a>
+    </nav>
+  </header>
+
+  <section class="admin-content">
+    <span class="eyebrow">ADMIN TOOLS</span>
+    <h1>Catalogue management</h1>
+    <p class="intro">Create and maintain boards, classes, subjects, and chapters. Existing purchases and product mappings are protected from deletion.</p>
+
+    @if (message) { <p class="feedback success" role="status">{{ message }}</p> }
+    @if (error) {
+      <p class="feedback error" role="alert">{{ error }}</p>
+      @if (loadError) {
+        <button class="catalog-retry" type="button" (click)="retryCatalogLoad()">Retry catalogue load</button>
+      }
+    }
+
+    @if (loading) {
+      <div class="loading" role="status"><mat-spinner diameter="34" /><span>Loading catalogue…</span></div>
+    } @else {
+      <div class="catalog-grid">
+        <mat-card class="management-card">
+          <mat-card-header><mat-card-title>Boards</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <form (ngSubmit)="saveBoard()">
+              <div class="form-grid">
+                <label>Name <input name="boardName" [(ngModel)]="boardForm.name" required maxlength="100" /></label>
+                <label>Code <input name="boardCode" [(ngModel)]="boardForm.code" required maxlength="50" /></label>
+                <label class="wide">Description <textarea name="boardDescription" [(ngModel)]="boardForm.description" rows="2"></textarea></label>
+              </div>
+              <label class="check-row"><input type="checkbox" name="boardActive" [(ngModel)]="boardForm.active" /> Active</label>
+              <div class="form-actions">
+                <button mat-flat-button color="primary" type="submit" [disabled]="saving">{{ editingBoardId ? 'Update board' : 'Add board' }}</button>
+                @if (editingBoardId) { <button mat-button type="button" (click)="cancelEdit('board')">Cancel</button> }
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Board</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  @for (item of boards; track item.id) {
+                    <tr>
+                      <td><strong>{{ item.name }}</strong><small>{{ item.code }}</small></td>
+                      <td>{{ item.active ? 'Active' : 'Inactive' }}</td>
+                      <td class="actions"><button mat-button type="button" (click)="editBoard(item)">Edit</button><button mat-button class="catalog-delete" type="button" [disabled]="deleting" (click)="deleteBoard(item)">Delete</button></td>
+                    </tr>
+                  } @empty { <tr><td colspan="3" class="empty">No boards yet.</td></tr> }
+                </tbody>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="management-card">
+          <mat-card-header><mat-card-title>Classes</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <form (ngSubmit)="saveClass()">
+              <div class="form-grid">
+                <label>Board
+                  <select name="classBoard" [(ngModel)]="classForm.boardId" required>
+                    <option [ngValue]="undefined">Select board</option>
+                    @for (item of boards; track item.id) { <option [ngValue]="item.id">{{ item.name }}</option> }
+                  </select>
+                </label>
+                <label>Class name <input name="className" [(ngModel)]="classForm.name" required maxlength="50" /></label>
+                <label>Class number <input name="classNumber" type="number" [(ngModel)]="classForm.classNumber" required min="1" max="12" /></label>
+              </div>
+              <label class="check-row"><input type="checkbox" name="classActive" [(ngModel)]="classForm.active" /> Active</label>
+              <div class="form-actions">
+                <button mat-flat-button color="primary" type="submit" [disabled]="saving">{{ editingClassId ? 'Update class' : 'Add class' }}</button>
+                @if (editingClassId) { <button mat-button type="button" (click)="cancelEdit('class')">Cancel</button> }
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Class</th><th>Board</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  @for (item of classes; track item.id) {
+                    <tr>
+                      <td>{{ item.name }} ({{ item.classNumber }})</td><td>{{ boardName(item.boardId) }}</td>
+                      <td>{{ item.active ? 'Active' : 'Inactive' }}</td>
+                      <td class="actions"><button mat-button type="button" (click)="editClass(item)">Edit</button><button mat-button class="catalog-delete" type="button" [disabled]="deleting" (click)="deleteClass(item)">Delete</button></td>
+                    </tr>
+                  } @empty { <tr><td colspan="4" class="empty">No classes yet.</td></tr> }
+                </tbody>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="management-card">
+          <mat-card-header><mat-card-title>Subjects</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <form (ngSubmit)="saveSubject()">
+              <div class="form-grid">
+                <label>Class
+                  <select name="subjectClass" [(ngModel)]="subjectForm.classId" required>
+                    <option [ngValue]="undefined">Select class</option>
+                    @for (item of classes; track item.id) { <option [ngValue]="item.id">{{ item.name }} · {{ boardName(item.boardId) }}</option> }
+                  </select>
+                </label>
+                <label>Name <input name="subjectName" [(ngModel)]="subjectForm.name" required maxlength="100" /></label>
+                <label>Code <input name="subjectCode" [(ngModel)]="subjectForm.code" required maxlength="50" /></label>
+                <label class="wide">Description <textarea name="subjectDescription" [(ngModel)]="subjectForm.description" rows="2"></textarea></label>
+              </div>
+              <label class="check-row"><input type="checkbox" name="subjectActive" [(ngModel)]="subjectForm.active" /> Active</label>
+              <div class="form-actions">
+                <button mat-flat-button color="primary" type="submit" [disabled]="saving">{{ editingSubjectId ? 'Update subject' : 'Add subject' }}</button>
+                @if (editingSubjectId) { <button mat-button type="button" (click)="cancelEdit('subject')">Cancel</button> }
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Subject</th><th>Class</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  @for (item of subjects; track item.id) {
+                    <tr>
+                      <td><strong>{{ item.name }}</strong><small>{{ item.code }}</small></td><td>{{ className(item.classId) }}</td>
+                      <td>{{ item.active ? 'Active' : 'Inactive' }}</td>
+                      <td class="actions"><button mat-button type="button" (click)="editSubject(item)">Edit</button><button mat-button class="catalog-delete" type="button" [disabled]="deleting" (click)="deleteSubject(item)">Delete</button></td>
+                    </tr>
+                  } @empty { <tr><td colspan="4" class="empty">No subjects yet.</td></tr> }
+                </tbody>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="management-card">
+          <mat-card-header><mat-card-title>Chapters</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <form (ngSubmit)="saveChapter()">
+              <div class="form-grid">
+                <label>Subject
+                  <select name="chapterSubject" [(ngModel)]="chapterForm.subjectId" required>
+                    <option [ngValue]="undefined">Select subject</option>
+                    @for (item of subjects; track item.id) { <option [ngValue]="item.id">{{ item.name }} · {{ className(item.classId) }}</option> }
+                  </select>
+                </label>
+                <label>Title <input name="chapterTitle" [(ngModel)]="chapterForm.title" required maxlength="200" /></label>
+                <label>Chapter number <input name="chapterNumber" type="number" [(ngModel)]="chapterForm.chapterNumber" required min="1" /></label>
+                <label class="wide">Description <textarea name="chapterDescription" [(ngModel)]="chapterForm.description" rows="2"></textarea></label>
+              </div>
+              <label class="check-row"><input type="checkbox" name="chapterActive" [(ngModel)]="chapterForm.active" /> Active</label>
+              <div class="form-actions">
+                <button mat-flat-button color="primary" type="submit" [disabled]="saving">{{ editingChapterId ? 'Update chapter' : 'Add chapter' }}</button>
+                @if (editingChapterId) { <button mat-button type="button" (click)="cancelEdit('chapter')">Cancel</button> }
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Chapter</th><th>Subject</th><th>Access / PDF</th><th>Actions</th></tr></thead>
+                <tbody>
+                  @for (item of chapters; track item.id) {
+                    <tr>
+                      <td>{{ item.chapterNumber }}. {{ item.title }}<small>{{ item.active ? 'Active' : 'Inactive' }}</small></td>
+                      <td>{{ subjectName(item.subjectId) }}</td>
+                      <td>{{ item.free ? 'Free' : 'Locked' }} · {{ item.hasPdf ? 'PDF uploaded' : 'No PDF' }}</td>
+                      <td class="actions"><button mat-button type="button" (click)="editChapter(item)">Edit</button><a mat-button routerLink="/admin/chapters">PDF / access</a><button mat-button class="catalog-delete" type="button" [disabled]="deleting" (click)="deleteChapter(item)">Delete</button></td>
+                    </tr>
+                  } @empty { <tr><td colspan="4" class="empty">No chapters yet.</td></tr> }
+                </tbody>
+              </table>
+            </div>
+            <p class="chapter-note">Chapter edits preserve the current Free/Locked setting and uploaded PDF. Use PDF / access to change access or replace the PDF.</p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    }
+  </section>
+</main>

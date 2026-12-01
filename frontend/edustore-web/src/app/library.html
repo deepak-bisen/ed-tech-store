@@ -1,0 +1,73 @@
+<main class="library-page">
+  <header class="library-navbar">
+    <a class="brand" routerLink="/" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <nav aria-label="Student navigation">
+      <a routerLink="/">Explore</a>
+      <a routerLink="/library" aria-current="page">My Library</a>
+    </nav>
+  </header>
+
+  <section class="library-content">
+    <div class="library-heading">
+      <span class="eyebrow">YOUR LEARNING SPACE</span>
+      <h1>My Library</h1>
+      <p>Your purchased study materials and access details, all in one place.</p>
+    </div>
+
+    @if (loading) {
+      <div class="library-message" role="status">
+        <mat-spinner diameter="38" />
+        <p>Loading your library…</p>
+      </div>
+    } @else if (hasError) {
+      <div class="library-message error-state" role="alert">
+        <span class="state-icon">⚠️</span>
+        <h2>We couldn’t load your library</h2>
+        <p>Please sign in again or try again in a moment.</p>
+        <button class="library-retry" type="button" (click)="retryLoad()">Retry</button>
+      </div>
+    } @else if (items.length === 0) {
+      <div class="library-message empty-state">
+        <span class="state-icon">📚</span>
+        <h2>Your library is waiting for you</h2>
+        <p>Purchased chapters and passes will appear here.</p>
+        <a class="browse-link" routerLink="/">Explore study materials <span aria-hidden="true">→</span></a>
+      </div>
+    } @else {
+      <div class="library-grid">
+        @for (item of items; track item.entitlementId) {
+          <mat-card class="library-card">
+            <mat-card-content>
+              <div class="card-topline">
+                <span class="chapter-number">CHAPTER {{ item.chapterNumber }}</span>
+                <span class="access-badge" [class.expired-badge]="item.status === 'EXPIRED'">
+                  {{ accessLabel(item) }}
+                </span>
+              </div>
+              <h2>{{ item.chapterTitle }}</h2>
+              <p class="subject-line">{{ item.subjectName }} · {{ item.className }} · {{ item.boardName }}</p>
+              <div class="access-detail" [class.expired-detail]="item.status === 'EXPIRED'">
+                @if (item.status === 'LIFETIME') {
+                  <span>♾️</span><span>Access does not expire</span>
+                } @else if (item.status === 'EXPIRED') {
+                  <span>◷</span><span>Expired on {{ item.expiresAt | date:'longDate' }}</span>
+                } @else {
+                  <span>◷</span><span>Access until {{ item.expiresAt | date:'longDate' }}</span>
+                }
+              </div>
+              @if (item.productTitle) {
+                <p class="purchase-label">Included with {{ item.productTitle }}</p>
+              }
+              @if (item.accessible) {
+                <a class="read-link" [routerLink]="['/reader', item.chapterId]">Read notes</a>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+    }
+  </section>
+</main>

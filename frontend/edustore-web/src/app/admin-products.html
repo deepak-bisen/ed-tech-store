@@ -1,0 +1,147 @@
+<main class="admin-page">
+  <header class="admin-navbar">
+    <a class="brand" routerLink="/" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <nav aria-label="Admin navigation">
+      <a routerLink="/admin/catalog">Catalogue</a>
+      <a routerLink="/admin/products" aria-current="page">Products</a>
+      <a routerLink="/admin/chapters">Chapter PDFs</a>
+      <a routerLink="/admin/orders">Orders</a>
+      <a routerLink="/">Storefront</a>
+    </nav>
+  </header>
+
+  <section class="admin-content">
+    <span class="eyebrow">ADMIN TOOLS</span>
+    <h1>Product creation and pricing</h1>
+    <p class="intro">Create a product, set its INR price, and map the chapters, subjects, or class coverage students will receive.</p>
+
+    @if (loading) {
+      <div class="loading" role="status"><mat-spinner diameter="34" /><span>Loading catalogue and products…</span></div>
+    } @else {
+      <section class="product-layout">
+        <mat-card class="management-card">
+          <mat-card-header><mat-card-title>Create a product</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @if (error) {
+              <p class="feedback error" role="alert">{{ error }}</p>
+              @if (initialLoadError) {
+                <button class="products-retry" type="button" (click)="retryInitialLoad()">Retry loading products</button>
+              }
+            }
+            @if (message) { <p class="feedback success" role="status">{{ message }}</p> }
+
+            <form (ngSubmit)="saveProduct()">
+              <label for="product-title">Product name</label>
+              <input id="product-title" name="title" [(ngModel)]="title" maxlength="200" required />
+
+              <label for="product-type">Product type</label>
+              <select id="product-type" name="productType" [(ngModel)]="productType" (ngModelChange)="onTypeChange()">
+                @for (type of productTypes; track type.value) { <option [ngValue]="type.value">{{ type.label }}</option> }
+              </select>
+
+              <label for="product-price">Price (INR)</label>
+              <div class="price-input"><span aria-hidden="true">₹</span><input id="product-price" name="price" type="text" inputmode="decimal" placeholder="0.00" [(ngModel)]="priceRupees" required /></div>
+              <small class="field-note">Enter rupees with up to two decimal places; the API receives the equivalent amount in paise.</small>
+
+              <label for="product-description">Description <span class="optional">(optional)</span></label>
+              <textarea id="product-description" name="description" rows="3" [(ngModel)]="description"></textarea>
+
+              @if (productType === 'CHAPTER' || productType === 'SUBJECT' || productType === 'BUNDLE' || isPass) {
+                <label for="board">Board</label>
+                <select id="board" name="board" [(ngModel)]="selectedBoardId" (ngModelChange)="onBoardChange()" required>
+                  <option [ngValue]="null">Select board</option>
+                  @for (board of boards; track board.id) { @if (board.active) { <option [ngValue]="board.id">{{ board.name }}</option> } }
+                </select>
+              }
+
+              @if (productType === 'CHAPTER' || productType === 'SUBJECT' || productType === 'BUNDLE' || isPass) {
+                <label for="school-class">Class</label>
+                <select id="school-class" name="schoolClass" [(ngModel)]="selectedClassId" (ngModelChange)="onClassChange()" [disabled]="!availableClasses.length" required>
+                  <option [ngValue]="null">Select class</option>
+                  @for (schoolClass of availableClasses; track schoolClass.id) { <option [ngValue]="schoolClass.id">{{ schoolClass.name }} · {{ boardName(schoolClass.boardId) }}</option> }
+                </select>
+              }
+
+              @if (productType === 'CHAPTER' || productType === 'SUBJECT') {
+                <label for="subject">Subject</label>
+                <select id="subject" name="subject" [(ngModel)]="selectedSubjectId" (ngModelChange)="onSubjectChange()" [disabled]="!availableSubjects.length" required>
+                  <option [ngValue]="null">Select subject</option>
+                  @for (subject of availableSubjects; track subject.id) { <option [ngValue]="subject.id">{{ subject.name }}</option> }
+                </select>
+              }
+
+              @if (productType === 'CHAPTER') {
+                <label for="chapter">Chapter</label>
+                <select id="chapter" name="chapter" [(ngModel)]="selectedChapterId" [disabled]="!availableChapters.length" required>
+                  <option [ngValue]="null">Select chapter</option>
+                  @for (chapter of availableChapters; track chapter.id) { <option [ngValue]="chapter.id">{{ chapter.chapterNumber }}. {{ chapter.title }}</option> }
+                </select>
+              }
+
+              @if (productType === 'BUNDLE') {
+                <fieldset class="inclusion-picker">
+                  <legend>Bundle inclusions</legend>
+                  @if (availableSubjects.length) {
+                    <strong>Whole subjects</strong>
+                    @for (subject of availableSubjects; track subject.id) {
+                      <label class="check-option"><input type="checkbox" [checked]="bundleSubjectIds.includes(subject.id)" (change)="toggleBundleSubject(subject.id, $event)" />{{ subject.name }} — all mapped subject chapters</label>
+                    }
+                  }
+                  @if (availableBundleChapters.length) {
+                    <strong>Individual chapters</strong>
+                    @for (chapter of availableBundleChapters; track chapter.id) {
+                      <label class="check-option"><input type="checkbox" [checked]="bundleChapterIds.includes(chapter.id)" (change)="toggleBundleChapter(chapter.id, $event)" />{{ chapterLabelForDisplay(chapter) }}</label>
+                    }
+                  }
+                  @if (!availableSubjects.length && !availableBundleChapters.length) { <small>Select a board and class to see bundle content.</small> }
+                </fieldset>
+              }
+
+              @if (isPass) {
+                <p class="duration-note">Effective access duration: <strong>{{ effectiveDuration }} days</strong>, measured from confirmed payment capture.</p>
+              }
+              <p class="field-note">New products are created active. Availability is controlled by the existing backend contract.</p>
+
+              <button mat-flat-button color="primary" type="submit" [disabled]="saving">
+                @if (saving) { Saving product… } @else { Create product }
+              </button>
+            </form>
+
+            @if (mappingFailures.length && pendingProductId !== null) {
+              <div class="retry-box">
+                <p>Product #{{ pendingProductId }} exists. Failed inclusions: {{ failedMappingNames }}</p>
+                <button mat-button type="button" [disabled]="saving" (click)="retryFailedMappings()">Retry failed mappings</button>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="management-card product-list-card">
+          <mat-card-header><mat-card-title>Active products</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @if (!products.length) {
+              <p class="empty-state" role="status">No active products are available yet.</p>
+            } @else {
+              <div class="product-list">
+                @for (product of products; track product.id) {
+                  <article class="product-row">
+                    <div class="product-heading"><strong>{{ product.title }}</strong><span>{{ product.productType }}</span></div>
+                    @if (product.description) { <p>{{ product.description }}</p> }
+                    <p class="product-meta"><strong>{{ product.pricePaise / 100 | currency:'INR':'symbol':'1.2-2' }}</strong>
+                      @if (product.productType === 'MONTHLY_PASS') { <span>· 30 days</span> }
+                      @if (product.productType === 'ANNUAL_PASS') { <span>· 365 days</span> }
+                    </p>
+                    <small>{{ chapterSummary(product) }}</small>
+                  </article>
+                }
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </section>
+    }
+  </section>
+</main>

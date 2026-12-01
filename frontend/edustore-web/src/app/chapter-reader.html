@@ -1,0 +1,61 @@
+<main class="reader-page">
+  <header class="reader-navbar">
+    <a class="brand" routerLink="/" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <nav aria-label="Reader navigation">
+      <a routerLink="/">Explore</a>
+      <a routerLink="/library">My Library</a>
+    </nav>
+  </header>
+
+  <section class="reader-content">
+    <div class="reader-heading">
+      <div>
+        <span class="eyebrow">STUDY MATERIAL</span>
+        <h1>Chapter notes</h1>
+      </div>
+      <div class="reader-actions">
+        <a routerLink="/library">My Library</a>
+        <a routerLink="/">Browse catalogue</a>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="reader-state" role="status">
+        <mat-spinner diameter="38" />
+        <p>Loading chapter notes…</p>
+      </div>
+    } @else if (error === 'LOCKED') {
+      <div class="reader-state" role="alert">
+        <h2>This chapter is locked</h2>
+        <p>Purchase access to this chapter or pass to read its notes.</p>
+        <a routerLink="/">Explore study materials</a>
+      </div>
+    } @else if (error === 'NOT_FOUND') {
+      <div class="reader-state" role="alert">
+        <h2>Notes are unavailable</h2>
+        <p>This chapter or its PDF could not be found.</p>
+        <a routerLink="/library">Return to My Library</a>
+      </div>
+    } @else if (error === 'UNAUTHORIZED') {
+      <div class="reader-state" role="alert">
+        <h2>Please sign in again</h2>
+        <p>Your session is no longer authorized to read this chapter.</p>
+        <a routerLink="/">Return to Explore</a>
+      </div>
+    } @else if (error) {
+      <div class="reader-state" role="alert">
+        <h2>We couldn’t load these notes</h2>
+        <p>Please try again in a moment.</p>
+        <button class="reader-retry" type="button" (click)="retryLoad()">Retry</button>
+        <a routerLink="/library">Return to My Library</a>
+      </div>
+    } @else if (pdfUrl) {
+      <div class="pdf-frame">
+        <iframe [src]="pdfUrl" title="Chapter notes PDF"></iframe>
+      </div>
+    }
+  </section>
+</main>

@@ -1,0 +1,39 @@
+<main class="auth-page">
+  <a class="brand" routerLink="/" aria-label="edtech home">
+    <span class="brand-mark">E</span><span class="brand-name">ed<span>tech</span></span>
+  </a>
+  <section class="auth-card" aria-labelledby="signup-title">
+    <span class="eyebrow">START LEARNING</span>
+    <h1 id="signup-title">Create your student account</h1>
+    <p class="intro">New to edtech? Sign up to access your study materials and library.</p>
+
+    @if (error) { <p class="feedback error" role="alert">{{ error }}</p> }
+
+    <form #signupForm="ngForm" (ngSubmit)="submit()" novalidate>
+      <label>Full name
+        <input name="fullName" type="text" autocomplete="name" [(ngModel)]="fullName" required minlength="2" maxlength="100" #nameField="ngModel" />
+      </label>
+      @if (nameField.invalid && (nameField.touched || signupForm.submitted)) {
+        <small class="field-error">Enter your name (2–100 characters).</small>
+      }
+      <label>Email address
+        <input name="email" type="email" autocomplete="email" [(ngModel)]="email" required email maxlength="150" #emailField="ngModel" />
+      </label>
+      @if (emailField.invalid && (emailField.touched || signupForm.submitted)) {
+        <small class="field-error">Enter a valid email address.</small>
+      }
+      <label>Password
+        <input name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required minlength="8" maxlength="72" #passwordField="ngModel" />
+      </label>
+      <small class="field-hint">Use 8–72 characters.</small>
+      @if (passwordField.invalid && (passwordField.touched || signupForm.submitted)) {
+        <small class="field-error">Password must be between 8 and 72 characters.</small>
+      }
+      <button mat-flat-button color="primary" type="submit" [disabled]="submitting || signupForm.invalid">
+        {{ submitting ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="switch-auth">Already registered? <a routerLink="/login">Log in</a></p>
+  </section>
+</main>

@@ -1,0 +1,298 @@
+
+<div class="storefront">
+
+  <!-- Announcement -->
+  <div class="announcement">
+    <span>🎉</span>
+    Unlock your learning potential — Quality study material at student-friendly prices
+    <span class="announcement-link">Explore offers →</span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a class="brand" href="#" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#explore">Explore</a>
+      <a href="#explore">Study Materials</a>
+      <a href="#plans">Passes</a>
+      <a routerLink="/cart">Cart ({{ cartCount }})</a>
+      <a routerLink="/library">My Library</a>
+      <a routerLink="/admin/catalog">Admin Catalogue</a>
+      <a routerLink="/admin/products">Admin Products</a>
+      <a routerLink="/admin/chapters">Chapter PDFs</a>
+      <a routerLink="/admin/orders">Admin Orders</a>
+    </nav>
+
+    <div class="nav-actions">
+      @if (isAuthenticated()) {
+        <span class="account-state" role="status">Logged in</span>
+        <button class="login-btn" type="button" (click)="logout()">Log out</button>
+      } @else {
+        <a class="login-btn" routerLink="/login">Log in</a>
+        <a class="signup-btn" routerLink="/signup">Get started <span>→</span></a>
+      }
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-label">
+        <span class="live-dot"></span>
+        YOUR LEARNING JOURNEY STARTS HERE
+      </div>
+
+      <h1>Learn smarter.<br /><span>Achieve more.</span></h1>
+
+      <p class="hero-description">
+        Everything you need to ace your exams. Expert notes, chapter-wise
+        study material, practice papers, and more — all in one place.
+      </p>
+
+      <div class="hero-search">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          placeholder="Search subjects, chapters, study materials..."
+          [(ngModel)]="searchQuery"
+          (keyup.enter)="search()"
+        />
+        <button class="search-button" type="button" [disabled]="searching" (click)="search()">{{ searching ? 'Searching…' : 'Search' }}</button>
+      </div>
+
+      <div class="hero-trust">
+        <div class="trust-item">
+          <span class="trust-icon">✓</span>
+          <span>Exam-focused content</span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">✓</span>
+          <span>Instant access</span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">✓</span>
+          <span>Affordable learning</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-orbit orbit-one"></div>
+      <div class="hero-orbit orbit-two"></div>
+
+      <div class="floating-card card-top">
+        <span class="floating-icon">📚</span>
+        <div>
+          <strong>Study smarter</strong>
+          <small>Structured learning</small>
+        </div>
+      </div>
+
+      <div class="learning-illustration">
+        <div class="illustration-circle">
+          <div class="book book-one">📘</div>
+          <div class="book book-two">📗</div>
+          <div class="book book-three">📙</div>
+          <div class="study-badge">✦</div>
+        </div>
+      </div>
+
+      <div class="floating-card card-bottom">
+        <span class="success-icon">✓</span>
+        <div>
+          <strong>Keep progressing!</strong>
+          <small>Your goals are within reach</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live catalogue browsing and search -->
+  <section class="board-section" id="explore">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">BROWSE THE CATALOGUE</span>
+        <h2>Choose your curriculum</h2>
+        <p>Explore boards, classes, subjects, and chapters from our catalogue.</p>
+      </div>
+    </div>
+
+    @if (selectedBoard) {
+      <nav class="catalog-breadcrumbs" aria-label="Catalogue breadcrumb">
+        <button type="button" (click)="backToBoards()">All boards</button>
+        <span>›</span>
+        @if (selectedClass) {
+          <button type="button" (click)="backToClasses()">{{ selectedBoard.name }}</button>
+          <span>›</span>
+          @if (selectedSubject) {
+            <button type="button" (click)="backToSubjects()">{{ selectedClass.name }}</button>
+            <span>›</span><span>{{ selectedSubject.name }}</span>
+          } @else {
+            <span>{{ selectedClass.name }}</span>
+          }
+        } @else {
+          <span>{{ selectedBoard.name }}</span>
+        }
+      </nav>
+    }
+
+    @if (hasSearched) {
+      <div class="catalog-search-results" aria-live="polite">
+        <h3>Search results for “{{ submittedSearchQuery }}”</h3>
+        @if (searching) { <p role="status">Searching the catalogue…</p> }
+        @if (searchError) { <p class="catalog-error" role="alert">{{ searchError }}</p> }
+        @if (!searching && !searchError && searchResults.length === 0) {
+          <p>No matching boards, classes, subjects, or chapters were found.</p>
+        }
+        @for (result of searchResults; track result.kind + result.id) {
+          <button class="catalog-search-result" type="button" (click)="openSearchResult(result)">
+            <span class="result-kind">{{ result.kind }}</span>
+            <strong>{{ result.name }}</strong>
+            <small>{{ result.breadcrumb }}</small>
+          </button>
+        }
+      </div>
+    }
+
+    @if (loading && boards.length === 0) { <p role="status">Loading catalogue…</p> }
+    @if (catalogError) {
+      <div class="catalog-error" role="alert">
+        <p>{{ catalogError }}</p>
+        <button class="catalog-retry" type="button" (click)="retryCatalogLoad()">Retry catalogue load</button>
+      </div>
+    }
+    @if (!loading && !catalogError && boards.length === 0) {
+      <p class="catalog-empty">No active boards are available yet.</p>
+    }
+
+    <div class="board-list">
+      @for (board of boards; track board.id) {
+        <button class="board-chip" type="button" [class.selected]="selectedBoard?.id === board.id" (click)="selectBoard(board)">
+          {{ board.name }}
+          <span>→</span>
+        </button>
+      }
+    </div>
+
+    @if (selectedBoard) {
+      <section class="catalog-level" aria-label="Classes">
+        <h3>Classes · {{ selectedBoard.name }}</h3>
+        @if (loading && classes.length === 0) { <p role="status">Loading classes…</p> }
+        @if (!loading && !catalogError && classes.length === 0) { <p>No active classes are available for this board.</p> }
+        <div class="board-list">
+          @for (schoolClass of classes; track schoolClass.id) {
+            <button class="board-chip" type="button" [class.selected]="selectedClass?.id === schoolClass.id" (click)="selectClass(schoolClass)">
+              {{ schoolClass.name }} <span>→</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (selectedClass) {
+      <section class="catalog-level" aria-label="Subjects">
+        <h3>Subjects · {{ selectedClass.name }}</h3>
+        @if (loading && subjects.length === 0) { <p role="status">Loading subjects…</p> }
+        @if (!loading && !catalogError && subjects.length === 0) { <p>No active subjects are available for this class.</p> }
+        <div class="board-list">
+          @for (subject of subjects; track subject.id) {
+            <button class="board-chip" type="button" [class.selected]="selectedSubject?.id === subject.id" (click)="selectSubject(subject)">
+              {{ subject.name }} <span>→</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (selectedSubject) {
+      <section class="catalog-level" aria-label="Chapters">
+        <h3>Chapters · {{ selectedSubject.name }}</h3>
+        @if (loading && chapters.length === 0) { <p role="status">Loading chapters…</p> }
+        @if (!loading && !catalogError && chapters.length === 0) { <p>No active chapters are available for this subject.</p> }
+        <div class="chapter-list">
+          @for (chapter of chapters; track chapter.id) {
+            <article class="chapter-row">
+              <div>
+                <strong>{{ chapter.chapterNumber ? chapter.chapterNumber + '. ' : '' }}{{ chapter.title }}</strong>
+                @if (chapter.description) { <p>{{ chapter.description }}</p> }
+                <small>{{ chapter.free ? 'Free chapter' : 'Study material' }}</small>
+              </div>
+              <a class="chapter-open" [routerLink]="['/reader', chapter.id]">Open chapter →</a>
+            </article>
+          }
+        </div>
+
+        <section class="subject-products" aria-label="Products for this subject">
+          <h3>Study products for {{ selectedSubject.name }}</h3>
+          @if (productsLoading) { <p role="status">Loading products…</p> }
+          @if (productsError) {
+            <div class="catalog-error" role="alert">
+              <p>{{ productsError }}</p>
+              <button class="products-retry" type="button" (click)="retrySubjectProducts()">Retry products</button>
+            </div>
+          }
+          @if (!productsLoading && !productsError && subjectProducts.length === 0) {
+            <p class="catalog-empty">No active products include this subject yet.</p>
+          }
+          <div class="subject-product-list">
+            @for (product of subjectProducts; track product.id) {
+              <a class="subject-product-card" [routerLink]="['/products', product.id]">
+                <span>{{ productTypeLabel(product) }}</span>
+                <strong>{{ product.title }}</strong>
+                <small>{{ product.chapters.length }} chapters · {{ formatPrice(product.pricePaise) }}</small>
+                <b>View details →</b>
+              </a>
+            }
+          </div>
+        </section>
+      </section>
+    }
+
+  </section>
+
+  <!-- Passes -->
+  <section class="pass-section" id="plans">
+    <div class="pass-content">
+      <div class="pass-text">
+        <span class="eyebrow light-eyebrow">LEARN WITHOUT LIMITS</span>
+        <h2>One pass.<br />Unlimited possibilities.</h2>
+        <p>
+          Unlock your entire class library with a single pass. Study at your own
+          pace, revisit chapters, and prepare with confidence.
+        </p>
+        <button class="pass-button">Explore learning passes <span>→</span></button>
+      </div>
+
+      <div class="pass-visual">
+        <div class="pass-glow"></div>
+        <div class="pass-ticket">
+          <div class="ticket-logo">E <span>EDTECH</span></div>
+          <div class="ticket-content">
+            <small>STUDENT ACCESS PASS</small>
+            <h3>Learn without<br />limits.</h3>
+            <span class="ticket-access">FULL CLASS ACCESS</span>
+          </div>
+          <div class="ticket-footer">
+            <span>YOUR NEXT CHAPTER STARTS NOW</span>
+            <span>✦ ✦ ✦</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <a class="brand footer-brand" href="#" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <p>Making quality education accessible to every student.</p>
+    <span class="copyright">© 2026 edtech. Learn. Grow. Achieve.</span>
+  </footer>
+
+</div>

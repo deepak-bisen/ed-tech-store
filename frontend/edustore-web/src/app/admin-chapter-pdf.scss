@@ -1,0 +1,177 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f6f8fc;
+  color: #19253a;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.admin-navbar {
+  min-height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #e8edf5;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  background: linear-gradient(145deg, #477cf6, #2855d9);
+}
+
+.brand-name {
+  color: #172541;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.brand-name span {
+  color: #4777ee;
+}
+
+.admin-navbar nav {
+  display: flex;
+  gap: 26px;
+}
+
+.admin-navbar nav a {
+  color: #59677d;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-navbar nav a[aria-current="page"] {
+  color: #3768dc;
+}
+
+.admin-content {
+  width: min(720px, 88%);
+  margin: 0 auto;
+  padding: 58px 0 80px;
+}
+
+.eyebrow {
+  color: #4777ee;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+h1 {
+  margin: 10px 0;
+  font-size: clamp(30px, 5vw, 40px);
+  letter-spacing: -1px;
+}
+
+.intro {
+  margin: 0 0 26px;
+  color: #6b7890;
+  line-height: 1.6;
+}
+
+.management-card {
+  border: 1px solid #e8edf5;
+  border-radius: 16px;
+  box-shadow: 0 8px 26px #1f3a6810;
+}
+
+.management-card mat-card-content {
+  display: grid;
+  gap: 10px;
+  padding: 26px;
+}
+
+.management-card label {
+  margin-top: 6px;
+  color: #34425a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.management-card select,
+.management-card input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d9e0eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #25334a;
+  font: inherit;
+}
+
+.management-card select:disabled {
+  color: #929cad;
+  background: #f4f6f9;
+}
+
+.optional,
+.file-note {
+  color: #78859a;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.file-note {
+  margin: 0 0 8px;
+}
+
+.management-card button {
+  justify-self: start;
+  min-height: 42px;
+  padding: 0 20px;
+}
+
+.feedback {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.success {
+  color: #18764b;
+}
+
+.error {
+  color: #a33b32;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 0;
+  color: #59677d;
+}
+
+@media (max-width: 520px) {
+  .admin-navbar {
+    padding: 0 5%;
+  }
+
+  .admin-navbar nav {
+    gap: 14px;
+  }
+
+  .management-card mat-card-content {
+    padding: 20px;
+  }
+}

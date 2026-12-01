@@ -1,0 +1,94 @@
+<main class="product-details-page">
+  <header class="product-navbar">
+    <a class="brand" routerLink="/" aria-label="edtech home">
+      <span class="brand-mark">E</span>
+      <span class="brand-name">ed<span>tech</span></span>
+    </a>
+    <nav aria-label="Student navigation">
+      <a routerLink="/">Explore</a>
+      <a routerLink="/library">My Library</a>
+      <a routerLink="/cart">Cart ({{ cartCount }})</a>
+    </nav>
+  </header>
+
+  <section class="product-content">
+    @if (loading) {
+      <div class="product-message" role="status">
+        <mat-spinner diameter="38" />
+        <p>Loading product details…</p>
+      </div>
+    } @else if (hasError) {
+      <div class="product-message" role="alert">
+        <h1>Product details could not be loaded</h1>
+        <p>Please try again in a moment.</p>
+        <a routerLink="/">Back to catalogue</a>
+      </div>
+    } @else if (notFound || !product) {
+      <div class="product-message" role="status">
+        <h1>Product not found</h1>
+        <p>This product may no longer be available.</p>
+        <a routerLink="/">Back to catalogue</a>
+      </div>
+    } @else {
+      <a class="back-link" routerLink="/">← Back to catalogue</a>
+      <article class="product-card">
+        <div class="product-heading">
+          <div>
+            <span class="product-type">{{ productTypeLabel }}</span>
+            <h1>{{ product.title }}</h1>
+          </div>
+          <div class="product-price" aria-label="Product price">
+            <strong>{{ priceInRupees | currency:'INR':'symbol':'1.2-2' }}</strong>
+            <small>one-time price</small>
+          </div>
+        </div>
+
+        @if (product.description) {
+          <p class="product-description">{{ product.description }}</p>
+        }
+
+        <div class="product-facts">
+          <div><span>Access</span><strong>{{ durationLabel }}</strong></div>
+          <div><span>Includes</span><strong>{{ product.chapters.length }} chapters</strong></div>
+        </div>
+
+        <section class="access-panel" aria-label="Your access status">
+          <span class="access-badge" [class.access-owned]="accessState === 'owned'"
+            [class.access-upgrade]="accessState === 'upgrade'">{{ accessLabel }}</span>
+          <p>{{ accessMessage }}</p>
+        </section>
+
+        <section class="inclusions">
+          <h2>What’s included</h2>
+          @if (product.chapters.length === 0) {
+            <p class="empty-inclusions">No chapter inclusions are currently available.</p>
+          } @else {
+            <ul>
+              @for (chapter of product.chapters; track chapter.id) {
+                <li>
+                  <div>
+                    <strong>{{ chapter.chapterNumber ? chapter.chapterNumber + '. ' : '' }}{{ chapter.title }}</strong>
+                    @if (contextFor(chapter); as context) {
+                      <small>{{ context.subjectName }} · {{ context.className }} · {{ context.boardName }}</small>
+                    }
+                    @if (!contextFor(chapter)) {
+                      <small>Subject content</small>
+                    }
+                    @if (chapter.description) { <p>{{ chapter.description }}</p> }
+                  </div>
+                  @if (chapter.free) { <span class="free-tag">Free chapter</span> }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <div class="product-actions">
+          <button type="button" class="add-to-cart" (click)="addToCart()">Add to Cart</button>
+          <a class="cart-link" routerLink="/cart">View cart ({{ cartCount }})</a>
+        </div>
+        @if (cartFeedback) { <p class="cart-feedback" role="status">{{ cartFeedback }}</p> }
+      </article>
+    }
+  </section>
+</main>

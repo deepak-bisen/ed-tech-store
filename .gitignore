@@ -1,0 +1,31 @@
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+.angular/
+
+target/
+*.log
+
+.idea/
+.vscode/
+
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+.DS_Store
+Thumbs.db
+
+# Local assignment backups and temporary context
+backend/.idea/
+backend/.junie/
+backend/edtech-api/batch3-backup/
+backend/edtech-api/batch3-repair-backup/
+backend/edtech-api/edustore_batch2b_context.txt
+backend/edtech-api/uploads/
+
+# Accidental duplicate source directories
+backend/edtech-api/main/
+backend/edtech-api/src/main/main/

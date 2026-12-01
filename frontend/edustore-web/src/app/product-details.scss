@@ -1,0 +1,292 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f9fc;
+  color: #263650;
+}
+
+.product-details-page {
+  min-height: 100vh;
+}
+
+.product-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 8%;
+  background: #fff;
+  border-bottom: 1px solid #edf0f6;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #25344e;
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  background: #4779ed;
+  color: #fff;
+}
+
+.brand-name span {
+  color: #4779ed;
+}
+
+.product-navbar nav {
+  display: flex;
+  gap: 22px;
+}
+
+.product-navbar nav a,
+.back-link,
+.product-message a {
+  color: #3867dc;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.product-content {
+  width: min(940px, 84%);
+  margin: 0 auto;
+  padding: 38px 0 70px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+
+.product-card {
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid #e8edf5;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 40px #253c700c;
+}
+
+.product-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.product-type,
+.product-facts span {
+  color: #72809a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 9px 0 0;
+  color: #1a2942;
+  font-size: clamp(27px, 5vw, 38px);
+}
+
+.product-price {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+}
+
+.product-price strong {
+  color: #1a2942;
+  font-size: 27px;
+}
+
+.product-price small,
+.product-facts span,
+.inclusions li small {
+  color: #8490a5;
+}
+
+.product-description {
+  margin: 22px 0;
+  line-height: 1.65;
+  color: #63718a;
+}
+
+.product-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 50px;
+  padding: 20px 0;
+  border-top: 1px solid #edf0f6;
+  border-bottom: 1px solid #edf0f6;
+}
+
+.product-facts div {
+  display: grid;
+  gap: 6px;
+}
+
+.access-panel {
+  margin: 22px 0 30px;
+  padding: 17px 19px;
+  border-radius: 12px;
+  background: #f4f7ff;
+}
+
+.access-panel p {
+  margin: 9px 0 0;
+  color: #63718a;
+  line-height: 1.5;
+}
+
+.access-badge,
+.free-tag {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: #fff0cf;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.access-owned {
+  background: #e4f8ed;
+  color: #16794d;
+}
+
+.access-upgrade {
+  background: #e9eaff;
+  color: #4a43a2;
+}
+
+.inclusions h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.inclusions ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inclusions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0f6;
+}
+
+.inclusions li div {
+  display: grid;
+  gap: 5px;
+}
+
+.inclusions li p {
+  margin: 2px 0 0;
+  color: #63718a;
+}
+
+.free-tag {
+  flex-shrink: 0;
+  background: #e4f8ed;
+  color: #16794d;
+}
+
+.empty-inclusions,
+.purchase-note,
+.product-message p {
+  color: #72809a;
+}
+
+.purchase-note {
+  margin: 26px 0 0;
+  font-size: 13px;
+}
+
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.add-to-cart {
+  padding: 12px 19px;
+  border: 0;
+  border-radius: 9px;
+  background: #4779ed;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cart-link {
+  color: #3867dc;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cart-feedback {
+  color: #16794d;
+  font-size: 13px;
+}
+
+.product-message {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.product-message h1,
+.product-message p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .product-navbar {
+    padding: 15px 6%;
+  }
+
+  .product-navbar nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .product-content {
+    width: 90%;
+    padding-top: 24px;
+  }
+
+  .product-heading {
+    display: grid;
+  }
+
+  .product-price {
+    text-align: left;
+  }
+
+  .inclusions li {
+    display: grid;
+  }
+
+  .product-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
